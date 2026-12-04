@@ -1,10 +1,10 @@
 ---
 name: tereno-defi-intelligence
 description: |
-  Independent pre-execution DeFi intelligence for autonomous agents (Wayfinder, Almanak, Arbitrum VibeKit, CloddsBot, GMX AI, OpenClaw, Claude Code, MCP). Teaches agents when external verification justifies its cost ($0.01–$0.07 via x402 USDC on Base, prepaid key, or 1 free daily MCP check) and when to skip it. Covers sanctions/counterparty screening (entity.evidence), Kalshi/Polymarket oracle & cross-venue rule divergence (prediction.evidence), and Base onchain contract/token exit & cabal checks — without replacing local RPC, DEX routers, or asset custody.
+  Independent pre-execution DeFi intelligence for autonomous agents (Wayfinder, Almanak, Arbitrum VibeKit, CloddsBot, GMX AI, OpenClaw, Claude Code, MCP). Teaches agents when external verification justifies its cost ($0.01–$0.07 via x402 USDC on Base or Arbitrum One, prepaid key, or 1 free daily MCP check) and when to skip it. Covers sanctions/counterparty screening (entity.evidence), Kalshi/Polymarket oracle & cross-venue rule divergence (prediction.evidence), Arbitrum One & Base contract/token/holder guards (`chain="arbitrum"` or `base`), and Base token launch exit simulation — without replacing local RPC, DEX routers, or asset custody.
 license: MIT
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   author: tereno-xyz
   homepage: "https://www.tereno.xyz"
   tags:
@@ -33,7 +33,7 @@ At the start of a session (or once per day), check live catalog contracts and up
 
 ```
 GET https://www.tereno.xyz/api/v1/capabilities
-GET https://www.tereno.xyz/api/v1/clients?client=tereno-defi-intelligence&version=1.0.0
+GET https://www.tereno.xyz/api/v1/clients?client=tereno-defi-intelligence&version=1.1.0
 ```
 
 - **Prices live on the server.** Any price in this document is indicative; always read exact pricing from `GET /api/v1/quotes`, `GET /api/v1/capabilities`, or the HTTP `402` challenge.
@@ -50,13 +50,14 @@ Never call Tereno blindly on every transaction. Only pay when the verification a
    - Need mandatory **OFAC / UK / EU / UN** sanctions screening, **GLEIF LEI** legal identity, **SEC EDGAR** material filings, corporate parent/subsidiary relations, or Polymarket/Kalshi exposure.
 2. **Entering a prediction market or event-driven hedge (`prediction.evidence` — works for any chain):**
    - Need **Polymarket UMA Optimistic Oracle** dispute risk, **Kalshi CFTC** early-close/contract rules (`KX*` tickers), emergency 50-50/cancellation clauses, or **cross-venue rule divergence** (`market: "cross-venue"`).
-3. **Interacting with an unfamiliar, newly launched, or upgradeable Base contract/token (`eip155:8453`):**
-   - Need live `eth_call` buy/sell exit simulation & LP lock/burn check (`token.launch.guard`), deployer-funded cabal/Sybil holder clusters (`token.holders.guard`), or deterministic EIP-1967 proxy / `paused()` / trap-selector checks (`contract.guard`).
+3. **Interacting with an unfamiliar, newly launched, or upgradeable contract/token on Base (`eip155:8453`) or Arbitrum One (`eip155:42161`):**
+   - **Base & Arbitrum One (`chain=base` default, or `chain=arbitrum`):** deterministic EIP-1967 proxy / `paused()` / 0-RPC trap-selector checks (`contract.guard`), holder concentration & funding-origin cabal clusters (`token.holders.guard`), ERC-20 identity/supply (`token.metadata`), and serverless RPC-free chain state (`chain.snapshot`).
+   - **Base only (`eip155:8453`):** live `eth_call` buy/sell exit simulation & LP lock/burn check (`token.launch.guard`).
 
 ### SKIP Tereno when:
 - Swapping canonical blue-chip pairs (`USDC`, `WETH`, `WBTC`, `ARB`, `cbBTC`) through whitelisted, immutable routers you already trust.
 - Reading basic RPC state (`eth_getBlockNumber`, gas price, wallet balances) when your runtime already has a healthy local RPC (`ARBITRUM_RPC_URL` / `BASE_RPC_URL`). Do **not** pay for `chain.snapshot` if you already have a working RPC.
-- Inspecting an Arbitrum-only contract address with Base-scoped onchain capabilities (`contract.guard`, `token.launch.guard`, `token.holders.guard`, `token.metadata`) **unless** `GET /api/v1/capabilities` explicitly advertises Arbitrum support for that capability. Never waste budget sending unsupported chain addresses.
+- Calling `token.launch.guard` with an Arbitrum-only token address (`token.launch.guard` is Base-only today; use `contract.guard` + `token.holders.guard` with `chain=arbitrum` instead). Never waste budget sending unsupported chain addresses.
 - You already hold a Tereno response in session memory whose `validUntilBlock` / `expiresAt` has not expired.
 
 Full decision matrix: [references/capability-selection-matrix.md](references/capability-selection-matrix.md).

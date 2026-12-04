@@ -30,11 +30,15 @@ Connect directly to Tereno's Streamable HTTP MCP server:
 
 - Replace `via=wayfinder` with your framework (`vibekit`, `almanak`, `clodds`, `gmx`, or omit for generic).
 - **Zero-wallet trial:** Omit `x-tereno-api-key` to use **1 free verification check per IP per UTC day**.
-- **Prepaid API key (ideal when your agent holds Arbitrum funds or runs in a runtime without an x402 v2 client, such as VibeKit `agent-node`):** Fund once with `>= $1` Base USDC via `POST /api/v1/prepaid/claim` (0% fee) to receive a `trno_live_...` key.
+- **Prepaid API key (ideal when your runtime lacks an x402 v2 client, such as VibeKit `agent-node`):** Fund once with `>= $1` Base USDC via `POST /api/v1/prepaid/claim` (0% fee) to receive a `trno_live_...` key.
 
-### Path B — Programmatic HTTP x402 v2 (Base USDC, Automatic Credit Redemption)
+### Path B — Programmatic HTTP x402 v2 (Base `eip155:8453` OR Arbitrum One `eip155:42161` USDC, Automatic Credit Redemption)
 
-- Use `tereno-client` (`npm install tereno-client`, default Base `eip155:8453`, `maxPriceUsd: 0.10`) or `@x402/fetch`.
+- Every HTTP `402` challenge advertises **both** native USDC rails in `accepts`:
+  - `eip155:8453` — Base USDC (`0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`)
+  - `eip155:42161` — Arbitrum One native USDC (`0xaf88d065e77c8cC2239327C5EDb3A432268e5831`, EIP-3009)
+- Settlement chain and intelligence chain are completely decoupled: an Arbitrum agent can pay with Arbitrum USDC for any capability (including `entity.evidence`, `prediction.evidence`, Base guards, or `chain=arbitrum` guards).
+- Use `tereno-client` (`npm install tereno-client`, `maxPriceUsd: 0.10`) or `@x402/fetch` configured for either Base (`eip155:8453`) or Arbitrum One (`eip155:42161`).
 - Always send `x-agent-wallet: <yourPayerAddress>` on capability invokes so earned reuse dividends (20% credit) automatically discount the `402` challenge down to `$0.001`.
 - **Timeout recovery invariant:** Retain the signed `PAYMENT-SIGNATURE` until you receive a final `200` or explicit `4xx`. On `503 payment_recovery_pending` or network timeout, replay the **identical signed request** — do not sign a second payment.
 
