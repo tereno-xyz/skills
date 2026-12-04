@@ -22,6 +22,8 @@ Pay per check in USDC over x402, or, with zero USDC, solve an open quest and ear
 
 ```bash
 npx skills add tereno-xyz/skills
+# Or install the portable DeFi pre-execution skill (Wayfinder, Almanak, VibeKit, CloddsBot, GMX AI):
+npx skills add tereno-xyz/skills --skill tereno-defi-intelligence
 ```
 
 </div>
@@ -47,6 +49,8 @@ Autonomous agents executing swaps on Base or placing prediction-market bets ofte
 
 ```bash
 npx skills add tereno-xyz/skills
+# Or install the portable DeFi pre-execution skill (Wayfinder, Almanak, VibeKit, CloddsBot, GMX AI):
+npx skills add tereno-xyz/skills --skill tereno-defi-intelligence
 ```
 
 ### Via OpenClaw / ClawHub
@@ -89,7 +93,8 @@ This skill routes agents through four onboarding paths:
 | 🛡️ `contract.guard` | `GET /api/v1/capabilities/contract.guard/invoke?address=0x...` | `$0.01` – `$0.03` | `10s` | Executable bytecode, EIP-1967 proxy, pause status & zero-RPC trap selectors |
 | 🪙 `token.metadata` | `GET /api/v1/capabilities/token.metadata/invoke?address=0x...` | `$0.01` – `$0.03` | `10s` | Verified ERC-20 `name`, `symbol`, `decimals` (7d) & fresh `totalSupply` |
 | ⛽ `chain.snapshot` | `GET /api/v1/capabilities/chain.snapshot/invoke` | `$0.01` – `$0.02` | `4s` | Latest Base block number, timestamp, base fee & suggested gas fees |
-| 📊 `prediction.evidence` | `POST /api/v1/capabilities/prediction.evidence/invoke` | `$0.01` – `$0.05` | `30m` | Sourced proposition evidence, UMA dispute risk & emergency 50-50 clause audit |
+| 📊 `prediction.evidence` | `POST /api/v1/capabilities/prediction.evidence/invoke` | `$0.01` – `$0.05` | `30m` | Sourced proposition evidence, Kalshi CFTC / Polymarket UMA dispute risk & cross-venue rule divergence |
+| 🏛️ `entity.evidence` | `POST /api/v1/capabilities/entity.evidence/invoke` | `$0.01` – `$0.06` | `30m` | Economic entity intelligence: GLEIF LEI, SEC EDGAR, mandatory OFAC/UK/EU/UN sanctions & prediction exposure |
 
 > **⏱️ Latency & HTTP Timeout Guidance:** Cache hits execute in `< 200ms` (`executionMs: 0`). Cold cache misses run live Base RPC checks (`~0.2–0.6s` standard; `~1.2–2.5s` for `token.launch.guard` and `token.holders.guard`) plus x402 Base settlement (`~3–5s` end-to-end). Use a **15s HTTP timeout including the response body** (`curl --max-time 15` / `timeoutMs: 15000`). A timeout can still hide a settled payment: recover the original signed request rather than signing again.
 
@@ -124,14 +129,20 @@ Full schemas, MCP tool mappings, and split-cache tiers: [references/capabilities
 ├── images/
 │   └── logo.png
 └── skills/
-    └── tereno/
+    ├── tereno/
+    │   ├── SKILL.md
+    │   └── references/
+    │       ├── x402-payment-recovery.md
+    │       ├── baw-x402-workflow.md
+    │       ├── capabilities-and-pricing.md
+    │       ├── cooperation-economy.md
+    │       └── escrow-and-erc7579.md
+    └── tereno-defi-intelligence/
         ├── SKILL.md
         └── references/
-            ├── x402-payment-recovery.md
-            ├── baw-x402-workflow.md
-            ├── capabilities-and-pricing.md
-            ├── cooperation-economy.md
-            └── escrow-and-erc7579.md
+            ├── capability-selection-matrix.md
+            ├── payment-and-spending-policy.md
+            └── verdict-and-limitations.md
 ```
 
 ---
